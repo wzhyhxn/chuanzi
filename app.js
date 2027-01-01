@@ -7,18 +7,11 @@ function readCollection() {
 }
 let collection = [];
 try { collection = readCollection(); } catch { el("status").textContent = "无法读取本地收藏。"; }
-const select = document.createElement("select");
-select.setAttribute("aria-label","语录句式");
-el("library").append(select);
-const attribution = document.createElement("small");
-el("library").append(attribution);
+const templates = builtins.concat(collection);
 let current, inputs, output;
 function refresh(index) {
-  const templates = builtins.concat(collection);
-  select.replaceChildren(...templates.map((t,i) => new Option(`${String(i+1).padStart(2,"0")}　${t.name}`,i)));
-  select.selectedIndex = index;
   current = templates[index];
-  attribution.textContent = current.source || (index < builtins.length ? "出处：来稿示例" : "本地收录");
+  el("attribution").textContent = current.source || (index < builtins.length ? "出处：来稿示例" : "本地收录");
   const words = [...new Set(Array.from(current.pattern.matchAll(slot), m => m[1]))];
   inputs = new Map();
   el("fields").replaceChildren(...words.map((word,i) => {
@@ -36,11 +29,16 @@ function refresh(index) {
 }
 function render() {
   output = current.pattern.replace(slot,(_,key) => inputs.get(key).value.trim());
-  const canvas = el("poster"), ctx = canvas.getContext("2d");
+  drawPoster(el("poster"), current.name, output);
+  el("poster").setAttribute("role","img");
+  el("poster").setAttribute("aria-label",output);
+}
+function drawPoster(canvas, name, text) {
+  const ctx = canvas.getContext("2d");
   const font = 'bold 44px Georgia, "Songti SC", serif';
   ctx.font = font;
   const lines = [];
-  for (const paragraph of output.split("\n")) {
+  for (const paragraph of text.split("\n")) {
     let line = "";
     for (const token of paragraph.match(/[a-zA-Z0-9'-]+|\s+|./gu) || []) {
       if (line && ctx.measureText(line + token).width > 772) {
@@ -69,13 +67,30 @@ function render() {
   lines.forEach((line,i) => ctx.fillText(line,64,174+i*68));
   ctx.fillRect(64,canvas.height-84,772,1);
   ctx.font = "20px sans-serif";
-  ctx.fillText(current.name,64,canvas.height-43,590);
+  ctx.fillText(name,64,canvas.height-43,590);
   ctx.fillStyle = "#ae3929";
   ctx.fillText("戏仿语录",744,canvas.height-43);
-  canvas.setAttribute("role","img");
-  canvas.setAttribute("aria-label",output);
 }
-select.onchange = () => { refresh(select.selectedIndex); el("status").textContent = ""; };
+templates.forEach((template, index) => {
+  const card = document.createElement("label");
+  card.className = "template-card";
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.name = "template";
+  radio.defaultChecked = index === 0;
+  const sample = template.pattern.replace(slot, "$1");
+  radio.setAttribute("aria-label", `${template.name}：${sample}`);
+  radio.onchange = () => {
+    refresh(index);
+    el("status").textContent = "";
+  };
+  const preview = document.createElement("canvas");
+  preview.width = 900;
+  preview.setAttribute("aria-hidden", "true");
+  drawPoster(preview, template.name, sample);
+  card.append(radio, preview);
+  el("library").append(card);
+});
 function generate() {
   if (!el("editor").reportValidity()) return false;
   render();

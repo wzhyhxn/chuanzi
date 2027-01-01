@@ -9,9 +9,11 @@
 <header><b><i>串</i> 串子语录编辑部</b><small>PARODY PRESS</small><button id="collect">GitHub 投稿 ↗</button></header>
 <main>
   <section class="intro"><small>编辑手记　/　VOL. 01</small><h1>大话，<em>换个说法。</em></h1><p>采集一本正经的句式，填上你今天想解决的世界难题。</p></section>
+  <section><h2 id="picker-title"><small>01</small> 选个句式</h2>
+    <div id="library" role="radiogroup" aria-labelledby="picker-title"></div>
+  </section>
   <div class="desk">
-    <section><h2><small>01</small> 选择句式</h2><div id="library"></div>
-      <h2><small>02</small> 填写关键词</h2><form id="editor"><div id="fields"></div><button class="primary">一键改写 →</button></form>
+    <section><h2><small>02</small> 填写关键词</h2><small id="attribution"></small><form id="editor"><div id="fields"></div><button class="primary">一键改写 →</button></form>
     </section>
     <section><h2><small>03</small> 成稿预览</h2><canvas id="poster" width="900"></canvas>
       <div class="actions"><button id="copy">复制文字</button><button id="save">下载图片 ↓</button></div>

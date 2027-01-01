@@ -22,6 +22,13 @@ button:hover{border-color:var(--ink)}
 .primary{background:var(--ink);color:white}
 #editor button{width:100%;margin-top:8px}
 #poster{display:block;width:100%;border:1px solid var(--line);box-shadow:4px 4px #e6dccb}
+#library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;align-items:start}
+.template-card{position:relative;cursor:pointer;display:block;border:2px solid var(--line);box-shadow:4px 4px #e6dccb}
+.template-card canvas{display:block;width:100%}
+.template-card input{position:absolute;top:4%;right:4%;width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--red)}
+.template-card:hover,.template-card:has(:checked){border-color:var(--red)}
+.template-card:has(:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
+#attribution{display:block;margin-bottom:12px}
 .actions{margin-top:17px}
 dialog{width:min(460px,94vw);border:1px solid var(--line);background:#f8f2e7;color:var(--ink);padding:24px}
 dialog::backdrop{background:#221b1599}
