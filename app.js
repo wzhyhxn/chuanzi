@@ -9,6 +9,8 @@ let collection = [];
 try { collection = readCollection(); } catch { el("status").textContent = "无法读取本地收藏。"; }
 const templates = builtins.concat(collection);
 let current, inputs, output, currentPattern;
+let revision = 0;
+const translations = new Map();
 function patternFor(template) {
   return el("language").value === "en" && template.english ? template.english : template.pattern;
 }
@@ -28,13 +30,25 @@ function refresh(index, edits = []) {
     label.append(input);
     return label;
   }));
-  render();
+  el("target").value = sourceLanguage();
+  showOriginal();
 }
-function render() {
-  output = currentPattern.replace(slot,(_,key) => inputs.get(key).value.trim());
+function sourceLanguage() {
+  return currentPattern === current.english ? "en" : "zh";
+}
+function compose() {
+  return currentPattern.replace(slot,(_,key) => inputs.get(key).value.trim());
+}
+function display(text) {
+  output = text;
   drawPoster(el("poster"), output);
   el("poster").setAttribute("role","img");
   el("poster").setAttribute("aria-label",output);
+}
+function showOriginal() {
+  revision++;
+  display(compose());
+  el("save").disabled = el("copy").disabled = false;
 }
 function drawPoster(canvas, text) {
   const ctx = canvas.getContext("2d");
@@ -101,24 +115,83 @@ el("language").onchange = () => {
   refresh(templates.indexOf(current), edits);
   el("status").textContent = "";
 };
-function generate() {
-  if (!el("editor").reportValidity()) return false;
-  render();
-  return true;
+async function translate(text, from, to) {
+  const endpoint = document.querySelector('meta[name="translation-endpoint"]').content;
+  if (endpoint) {
+    const response = await fetch(endpoint, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text, from, to}), signal:AbortSignal.timeout(20000)
+    });
+    if (!response.ok) throw new Error("翻译服务暂不可用，请重试。");
+    const result = await response.json();
+    if (!result.text?.trim()) throw new Error("翻译服务未返回译文。");
+    return result.text;
+  }
+  const options = {sourceLanguage:from === "zh" ? "zh-Hans" : from, targetLanguage:to === "zh" ? "zh-Hans" : to};
+  if (!window.Translator || await Translator.availability(options) === "unavailable") {
+    throw new Error("当前浏览器不支持此语言对，本站尚未启用云翻译。");
+  }
+  const translator = await Translator.create(options);
+  try { return await translator.translate(text); }
+  finally { translator.destroy(); }
 }
+async function generate() {
+  const request = ++revision;
+  if (!el("editor").reportValidity()) {
+    el("target").value = sourceLanguage();
+    showOriginal();
+    return;
+  }
+  const text = compose(), from = sourceLanguage(), to = el("target").value;
+  const key = JSON.stringify([from,to,text]);
+  el("save").disabled = el("copy").disabled = true;
+  try {
+    let result = text;
+    if (from !== to) {
+      el("status").textContent = "正在翻译整句…";
+      const paired = to === "en" ? current.english : current.pattern;
+      if (paired && text === currentPattern.replace(slot,"$1")) result = paired.replace(slot,"$1");
+      else {
+        result = translations.get(key) ?? await translate(text, from, to);
+        translations.set(key, result);
+      }
+    }
+    if (request !== revision) return;
+    display(result);
+    el("status").textContent = "成稿已更新。";
+  } catch (error) {
+    if (request !== revision) return;
+    el("target").value = from;
+    display(text);
+    el("status").textContent = `已保留原文。${error.message}`;
+  } finally {
+    if (request === revision) el("save").disabled = el("copy").disabled = false;
+  }
+}
+el("target").onchange = generate;
+el("editor").oninput = () => {
+  if (el("target").value === sourceLanguage()) {
+    showOriginal();
+    el("status").textContent = "";
+  } else {
+    revision++;
+    el("save").disabled = el("copy").disabled = true;
+    el("status").textContent = "关键词已修改，点击「一键改写并翻译」更新译文。";
+  }
+};
 el("editor").onsubmit = event => {
   event.preventDefault();
-  if (generate()) el("status").textContent = "成稿已更新。";
+  generate();
 };
 el("save").onclick = () => {
-  if (!generate()) return;
+  if (!el("editor").reportValidity()) return;
   const link = document.createElement("a");
   link.download = `${current.name}.png`;
   link.href = el("poster").toDataURL("image/png");
   link.click();
 };
 el("copy").onclick = async () => {
-  if (!generate()) return;
+  if (!el("editor").reportValidity()) return;
   try {
     await navigator.clipboard.writeText(output);
     el("status").textContent = "已复制文字。";

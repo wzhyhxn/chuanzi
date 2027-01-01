@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 自定义域名或本地预览时填入 GitHub 的 owner/repo；GitHub Pages 可留空。 -->
 <meta name="github-repository" content="">
+<!-- 可选：部署 translation/worker.mjs 后填入其 HTTPS 地址。 -->
+<meta name="translation-endpoint" content="">
 <title>串子语录编辑部</title>
 <link rel="stylesheet" href="style.css">
 <header><b><i>串</i> 串子语录编辑部</b><small>PARODY PRESS</small><button id="collect">GitHub 投稿 ↗</button></header>
@@ -13,9 +15,9 @@
     <div id="library" role="radiogroup" aria-labelledby="picker-title"></div>
   </section>
   <div class="desk">
-    <section><h2><small>02</small> 填写关键词</h2><form id="editor"><div id="fields"></div><button class="primary">一键改写 →</button></form>
+    <section><h2><small>02</small> 填写关键词</h2><form id="editor"><div id="fields"></div><button class="primary">一键改写并翻译 →</button></form>
     </section>
-    <section><h2><small>03</small> 成稿预览</h2><canvas id="poster" width="900"></canvas>
+    <section><div class="picker-heading"><h2><small>03</small> 成稿预览</h2><label>输出语言 <select id="target"><option value="zh">中文</option><option value="en">English</option></select></label></div><canvas id="poster" width="900"></canvas>
       <div class="actions"><button id="copy">复制文字</button><button id="save">下载图片 ↓</button></div>
       <p role="status" id="status"></p>
     </section>
