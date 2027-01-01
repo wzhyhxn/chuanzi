@@ -4,7 +4,15 @@ body{margin:0}
 header,main{width:min(1120px,92%);margin:auto}
 header,.actions{display:flex;align-items:center;gap:12px}
 header{padding:17px 0;border-bottom:1px solid var(--ink)}
-#collect{margin-left:auto}
+.nav-link{margin-left:auto;color:inherit;font-weight:600;text-decoration:none;white-space:nowrap}
+.nav-link:hover,.history-list a:hover{text-decoration:underline}
+.history-page{max-width:800px;padding:18px 0 50px}
+.history-page h1{font-size:26px}
+.history-list article{padding:20px 0;border-top:1px solid var(--line)}
+.history-list blockquote{margin:0;font:600 21px/1.65 Georgia,"Songti SC",serif;white-space:pre-line}
+.history-list p{white-space:pre-line}
+.history-list a{color:var(--red);font-size:14px;margin-right:16px}
+@media(max-width:520px){header{flex-wrap:wrap}header b{flex:1 0 100%}}
 .icon-button{display:grid;place-items:center;width:42px;height:42px;padding:9px;flex:none}
 .icon-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #search-open{position:relative}
