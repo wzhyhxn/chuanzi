@@ -7,9 +7,6 @@ header{padding:17px 0;border-bottom:1px solid var(--ink)}
 header button{margin-left:auto}
 i{display:inline-block;background:var(--red);color:white;font: bold 23px serif;padding:2px 6px;transform:rotate(-4deg)}
 small{font:600 12px/1.4 monospace;letter-spacing:.12em;color:var(--red)}
-.intro{padding:clamp(16px,2.5vw,32px) 0;border-bottom:3px double var(--ink)}
-h1{margin:10px 0;font: bold clamp(40px,6vw,76px)/1.15 "Songti SC",serif;letter-spacing:-.05em}
-em{color:var(--red);font-style:normal}
 p{color:#61594f;line-height:1.65}
 .desk{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:7%;padding:12px 0 42px}
 h2{font-size:20px;margin:22px 0 14px}
