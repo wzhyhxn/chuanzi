@@ -108,6 +108,60 @@ function updateSamples() {
     drawPoster(preview, sample);
   }
 }
+function chooseCard(index) {
+  cards[index].radio.click();
+  cards[index].radio.focus({preventScroll:true});
+  cards[index].radio.closest("label").scrollIntoView({block:"nearest"});
+}
+el("roll").onclick = () => {
+  const count = cards.length;
+  const index = count > 1
+    ? (templates.indexOf(current) + 1 + Math.floor(Math.random() * (count - 1))) % count
+    : 0;
+  chooseCard(index);
+};
+const searchIndex = templates.map(template => ({
+  name:template.name.toLowerCase(),
+  text:[template.pattern, template.english, ...(template.labels || [])].join(" ").replace(slot,"$1").toLowerCase()
+}));
+const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
+function searchTemplates() {
+  const query = el("query").value.trim().toLowerCase();
+  const parts = segmenter
+    ? Array.from(segmenter.segment(query)).filter(part => part.isWordLike).map(part => part.segment)
+    : query.split(/\s+/);
+  const terms = [...new Set([query, ...parts].filter(Boolean))];
+  const ranked = searchIndex.map(({name,text}, index) => {
+    const score = terms.reduce((sum, term) => sum +
+      (name.includes(term) ? 3 : 0) + (text.includes(term) ? 1 : 0), 0);
+    return {index,score};
+  }).filter(item => !query || item.score).sort((a,b) => b.score - a.score);
+  const matches = el("matches");
+  matches.replaceChildren(...ranked.map(({index}) => {
+    const template = templates[index];
+    const button = document.createElement("button");
+    button.textContent = template.name;
+    const sample = document.createElement("span");
+    sample.textContent = patternFor(template).replace(slot,"$1");
+    button.append(sample);
+    button.onclick = () => {
+      el("search-dialog").close();
+      chooseCard(index);
+    };
+    return button;
+  }));
+  if (!ranked.length) matches.textContent = "没有找到模板，换个关键词试试。";
+}
+el("search-open").onclick = () => {
+  el("query").value = "";
+  searchTemplates();
+  el("search-dialog").showModal();
+  el("query").focus();
+};
+el("query").oninput = searchTemplates;
+el("query").onkeydown = event => {
+  if (event.key === "Enter" && !event.isComposing) el("matches").querySelector("button")?.click();
+};
 el("language").onchange = () => {
   const edits = Array.from(inputs, ([word, input]) => input.value === word ? undefined : input.value);
   updateSamples();

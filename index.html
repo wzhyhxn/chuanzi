@@ -8,7 +8,12 @@
 <meta name="translation-endpoint" content="">
 <title>串子语录编辑部</title>
 <link rel="stylesheet" href="style.css">
-<header><b><i>串</i> 串子语录编辑部</b><small>PARODY PRESS</small><button id="collect">GitHub 投稿 ↗</button></header>
+<header><b><i>串</i> 串子语录编辑部</b><small>PARODY PRESS</small><button id="collect">GitHub 投稿 ↗</button>
+  <button id="search-open" class="icon-button" aria-label="搜索模板" aria-haspopup="dialog" aria-describedby="search-tip">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+    <span id="search-tip" role="tooltip">忘记了模板，点这里输入关键词搜索→</span>
+  </button>
+</header>
 <main>
   <section><div class="picker-heading"><h2 id="picker-title"><small>01</small> 选个句式</h2>
     <label>句式语言 <select id="language"><option value="zh" selected>中文</option><option value="en" lang="en">English</option></select></label></div>
@@ -23,6 +28,14 @@
     </section>
   </div>
 </main>
+<button id="roll" class="icon-button" aria-label="随机挑选模板" title="随机挑选模板">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7 7h.1M17 7h.1M12 12h.1M7 17h.1M17 17h.1" stroke-width="3.5"/></svg>
+</button>
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="picker-heading"><h2 id="search-title">搜索模板</h2><form method="dialog"><button aria-label="关闭搜索">×</button></form></div>
+  <input id="query" type="search" aria-label="模板关键词" placeholder="输入关键词，如：手填、开源、UESTC" autocomplete="off">
+  <div id="matches"></div>
+</dialog>
 <dialog id="dialog" aria-labelledby="submit-title"><form method="dialog"><h2 id="submit-title">通过 GitHub 投稿</h2>
   <p>此预览尚未关联投稿仓库。发布后，在项目的 Issues → New issue 中选择「语录投稿」，粘贴原句即可。启用 AI 标注后，机器人会在评论中建议可替换的关键词。</p>
   <button>关闭</button>
