@@ -37,7 +37,12 @@
 <dialog id="dialog" aria-labelledby="submit-title">
   <div class="picker-heading"><h2 id="submit-title">投稿</h2><form method="dialog"><button aria-label="关闭投稿说明">×</button></form></div>
   <p><a href="https://github.com/wzhyhxn/chuanzi/issues/new?template=quote.yml">通过 GitHub 投稿 ↗</a>，也可投稿至邮箱 <a href="mailto:wzhyhxn@gmail.com">wzhyhxn@gmail.com</a>。</p>
-  <p>请附上来源，原句至少 30 字（空格、标点不计）。</p>
+  <label for="submission-template">投稿模板（原句至少 30 字，空格、标点不计）</label>
+  <textarea id="submission-template" rows="3" readonly>原句：
+
+出处：请网站负责人自己查（😭</textarea>
+  <button id="copy-template">复制投稿模板</button>
+  <span id="template-status" role="status"></span>
 </dialog>
 <script src="templates.js"></script>
 <script src="app.js"></script>

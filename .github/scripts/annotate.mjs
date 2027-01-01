@@ -6,8 +6,9 @@ const body = (issue.body || "").replace(/\r\n/g, "\n");
 function field(heading) {
   return body.split(`### ${heading}\n`)[1]?.split(/\n### /)[0].trim() || "";
 }
-const quote = field("原句");
-const errors = submissionErrors(quote, field("出处"));
+const historySubmission = issue.title.startsWith("补充语录来历：");
+const quote = field("原句").replace(/^原句[：:]\s*/u, "").split(/^\s*出处[：:]/mu)[0].trim();
+const errors = submissionErrors(quote, historySubmission ? field("出处") : undefined);
 const headers = {
   Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
   "Content-Type": "application/json",
@@ -46,7 +47,7 @@ async function suggest(text) {
 let comment;
 if (errors.length) {
   comment = `未受理本次投稿：${errors.join(" ")} 补全后可重新投稿。`;
-} else if (issue.title.startsWith("补充语录来历：")) {
+} else if (historySubmission) {
   process.exit(0);
 } else if (quote.length > 320 || /[{}]/.test(quote)) {
   comment = "自动标注仅处理不超过 320 个字符且不含模板花括号的原句。本条留给编辑人工处理。";

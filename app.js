@@ -248,5 +248,16 @@ el("copy").onclick = async () => {
   }
 };
 el("collect").onclick = () => el("dialog").showModal();
+el("copy-template").onclick = async () => {
+  const template = el("submission-template");
+  try {
+    await navigator.clipboard.writeText(template.value);
+    el("template-status").textContent = "已复制";
+  } catch {
+    template.focus();
+    template.select();
+    el("template-status").textContent = "已选中，请手动复制。";
+  }
+};
 updateSamples();
 refresh(0);
