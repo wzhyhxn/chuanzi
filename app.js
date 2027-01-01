@@ -248,25 +248,5 @@ el("copy").onclick = async () => {
   }
 };
 el("collect").onclick = () => el("dialog").showModal();
-el("cancel-submission").onclick = () => el("dialog").close();
-el("submission").onsubmit = event => {
-  event.preventDefault();
-  const quote = el("quote-input").value.trim(), source = el("source-input").value.trim();
-  const errors = submissionErrors(quote, source);
-  el("submission-error").textContent = errors.join(" ");
-  if (errors.length) return;
-  let repo = document.querySelector('meta[name="github-repository"]').content.trim();
-  const pages = location.hostname.match(/^([\w-]+)\.github\.io$/i);
-  if (!repo && pages) {
-    const project = location.pathname.split("/")[1];
-    repo = `${pages[1]}/${project && project !== "index.html" ? project : location.hostname}`;
-  }
-  if (repo) {
-    const params = new URLSearchParams({template:"quote.yml", pattern:quote, source});
-    location.assign(`https://github.com/${repo}/issues/new?${params}`);
-  } else {
-    el("submission-error").textContent = "本地预览未关联 GitHub 仓库，请在正式网站投稿。";
-  }
-};
 updateSamples();
 refresh(0);

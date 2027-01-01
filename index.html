@@ -2,13 +2,11 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 自定义域名或本地预览时填入 GitHub 的 owner/repo；GitHub Pages 可留空。 -->
-<meta name="github-repository" content="">
 <!-- 可选：部署 translation/worker.mjs 后填入其 HTTPS 地址。 -->
 <meta name="translation-endpoint" content="">
 <title>串子语录编辑部</title>
 <link rel="stylesheet" href="style.css">
-<header><b><i>串</i> 串子语录编辑部</b><small>PARODY PRESS</small><a class="nav-link" href="history.html">语录历史</a><button id="collect">GitHub 投稿 ↗</button>
+<header><b><i>串</i> 串子语录编辑部</b><small>PARODY PRESS</small><a class="nav-link" href="history.html">语录历史</a><button id="collect" aria-haspopup="dialog">投稿</button>
   <button id="search-open" class="icon-button" aria-label="搜索模板" aria-haspopup="dialog" aria-describedby="search-tip">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
     <span id="search-tip" role="tooltip">忘记了模板，点这里输入关键词搜索→</span>
@@ -36,13 +34,11 @@
   <input id="query" type="search" aria-label="模板关键词" placeholder="输入你还记得的关键词喵" autocomplete="off">
   <div id="matches"></div>
 </dialog>
-<dialog id="dialog" aria-labelledby="submit-title"><form id="submission"><h2 id="submit-title">通过 GitHub 投稿</h2>
-  <label>原句（至少 30 字，空格、标点不计）<textarea id="quote-input" required rows="4"></textarea></label>
-  <label>来源<input id="source-input" required placeholder="原帖链接、具体出处或本人原创"></label>
-  <p id="submission-error" role="status"></p>
-  <button class="primary">继续到 GitHub ↗</button> <button type="button" id="cancel-submission">取消</button>
-</form></dialog>
+<dialog id="dialog" aria-labelledby="submit-title">
+  <div class="picker-heading"><h2 id="submit-title">投稿</h2><form method="dialog"><button aria-label="关闭投稿说明">×</button></form></div>
+  <p><a href="https://github.com/wzhyhxn/chuanzi/issues/new?template=quote.yml">通过 GitHub 投稿 ↗</a>，也可投稿至邮箱 <a href="mailto:wzhyhxn@gmail.com">wzhyhxn@gmail.com</a>。</p>
+  <p>请附上来源，原句至少 30 字（空格、标点不计）。</p>
+</dialog>
 <script src="templates.js"></script>
-<script src="submission.js"></script>
 <script src="app.js"></script>
 </html>
