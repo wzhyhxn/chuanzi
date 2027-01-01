@@ -140,10 +140,7 @@ function searchTemplates() {
   matches.replaceChildren(...ranked.map(({index}) => {
     const template = templates[index];
     const button = document.createElement("button");
-    button.textContent = template.name;
-    const sample = document.createElement("span");
-    sample.textContent = patternFor(template).replace(slot,"$1");
-    button.append(sample);
+    button.textContent = patternFor(template).replace(slot,"$1");
     button.onclick = () => {
       el("search-dialog").close();
       chooseCard(index);
