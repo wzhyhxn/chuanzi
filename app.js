@@ -10,7 +10,6 @@ try { collection = readCollection(); } catch { el("status").textContent = "无�
 const templates = builtins.concat(collection);
 let current, inputs, output, currentPattern;
 let revision = 0;
-const translations = new Map();
 function patternFor(template) {
   return el("language").value === "en" && template.english ? template.english : template.pattern;
 }
@@ -143,18 +142,12 @@ async function generate() {
     return;
   }
   const text = compose(), from = sourceLanguage(), to = el("target").value;
-  const key = JSON.stringify([from,to,text]);
   el("save").disabled = el("copy").disabled = true;
   try {
     let result = text;
     if (from !== to) {
       el("status").textContent = "正在翻译整句…";
-      const paired = to === "en" ? current.english : current.pattern;
-      if (paired && text === currentPattern.replace(slot,"$1")) result = paired.replace(slot,"$1");
-      else {
-        result = translations.get(key) ?? await translate(text, from, to);
-        translations.set(key, result);
-      }
+      result = await translate(text, from, to);
     }
     if (request !== revision) return;
     display(result);
