@@ -11,7 +11,6 @@ const templates = builtins.concat(collection);
 let current, inputs, output;
 function refresh(index) {
   current = templates[index];
-  el("attribution").textContent = current.source || (index < builtins.length ? "出处：来稿示例" : "本地收录");
   const words = [...new Set(Array.from(current.pattern.matchAll(slot), m => m[1]))];
   inputs = new Map();
   el("fields").replaceChildren(...words.map((word,i) => {
@@ -29,11 +28,11 @@ function refresh(index) {
 }
 function render() {
   output = current.pattern.replace(slot,(_,key) => inputs.get(key).value.trim());
-  drawPoster(el("poster"), current.name, output);
+  drawPoster(el("poster"), output);
   el("poster").setAttribute("role","img");
   el("poster").setAttribute("aria-label",output);
 }
-function drawPoster(canvas, name, text) {
+function drawPoster(canvas, text) {
   const ctx = canvas.getContext("2d");
   const font = 'bold 44px Georgia, "Songti SC", serif';
   ctx.font = font;
@@ -66,10 +65,6 @@ function drawPoster(canvas, name, text) {
   ctx.fillStyle = "#292721";
   lines.forEach((line,i) => ctx.fillText(line,64,174+i*68));
   ctx.fillRect(64,canvas.height-84,772,1);
-  ctx.font = "20px sans-serif";
-  ctx.fillText(name,64,canvas.height-43,590);
-  ctx.fillStyle = "#ae3929";
-  ctx.fillText("戏仿语录",744,canvas.height-43);
 }
 templates.forEach((template, index) => {
   const card = document.createElement("label");
@@ -87,7 +82,7 @@ templates.forEach((template, index) => {
   const preview = document.createElement("canvas");
   preview.width = 900;
   preview.setAttribute("aria-hidden", "true");
-  drawPoster(preview, template.name, sample);
+  drawPoster(preview, sample);
   card.append(radio, preview);
   el("library").append(card);
 });
