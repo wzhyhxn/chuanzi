@@ -10,6 +10,6 @@ body:
       value: |
         原句：
 
-        出处：请网站负责人自己查（😭
+        出处：
     validations:
       required: true
