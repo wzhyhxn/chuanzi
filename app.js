@@ -8,10 +8,14 @@ function readCollection() {
 let collection = [];
 try { collection = readCollection(); } catch { el("status").textContent = "无法读取本地收藏。"; }
 const templates = builtins.concat(collection);
-let current, inputs, output;
-function refresh(index) {
+let current, inputs, output, currentPattern;
+function patternFor(template) {
+  return el("language").value === "en" && template.english ? template.english : template.pattern;
+}
+function refresh(index, edits = []) {
   current = templates[index];
-  const words = [...new Set(Array.from(current.pattern.matchAll(slot), m => m[1]))];
+  currentPattern = patternFor(current);
+  const words = [...new Set(Array.from(currentPattern.matchAll(slot), m => m[1]))];
   inputs = new Map();
   el("fields").replaceChildren(...words.map((word,i) => {
     const label = document.createElement("label");
@@ -19,7 +23,7 @@ function refresh(index) {
     const input = document.createElement("input");
     input.required = true;
     input.maxLength = Math.max(80,word.length);
-    input.value = word;
+    input.value = edits[i] ?? word;
     inputs.set(word,input);
     label.append(input);
     return label;
@@ -27,7 +31,7 @@ function refresh(index) {
   render();
 }
 function render() {
-  output = current.pattern.replace(slot,(_,key) => inputs.get(key).value.trim());
+  output = currentPattern.replace(slot,(_,key) => inputs.get(key).value.trim());
   drawPoster(el("poster"), output);
   el("poster").setAttribute("role","img");
   el("poster").setAttribute("aria-label",output);
@@ -66,15 +70,13 @@ function drawPoster(canvas, text) {
   lines.forEach((line,i) => ctx.fillText(line,64,174+i*68));
   ctx.fillRect(64,canvas.height-84,772,1);
 }
-templates.forEach((template, index) => {
+const cards = templates.map((template, index) => {
   const card = document.createElement("label");
   card.className = "template-card";
   const radio = document.createElement("input");
   radio.type = "radio";
   radio.name = "template";
   radio.defaultChecked = index === 0;
-  const sample = template.pattern.replace(slot, "$1");
-  radio.setAttribute("aria-label", `${template.name}：${sample}`);
   radio.onchange = () => {
     refresh(index);
     el("status").textContent = "";
@@ -82,10 +84,23 @@ templates.forEach((template, index) => {
   const preview = document.createElement("canvas");
   preview.width = 900;
   preview.setAttribute("aria-hidden", "true");
-  drawPoster(preview, sample);
   card.append(radio, preview);
   el("library").append(card);
+  return {template, radio, preview};
 });
+function updateSamples() {
+  for (const {template, radio, preview} of cards) {
+    const sample = patternFor(template).replace(slot, "$1");
+    radio.setAttribute("aria-label", `${template.name}：${sample}`);
+    drawPoster(preview, sample);
+  }
+}
+el("language").onchange = () => {
+  const edits = Array.from(inputs, ([word, input]) => input.value === word ? undefined : input.value);
+  updateSamples();
+  refresh(templates.indexOf(current), edits);
+  el("status").textContent = "";
+};
 function generate() {
   if (!el("editor").reportValidity()) return false;
   render();
@@ -128,4 +143,5 @@ el("collect").onclick = () => {
     el("dialog").showModal();
   }
 };
+updateSamples();
 refresh(0);
