@@ -1,14 +1,14 @@
 name: 语录关键词标注
 on:
   issues:
-    types: [opened]
+    types: [opened, edited, reopened]
 permissions:
   contents: read
   issues: write
   models: read
 jobs:
   annotate:
-    if: startsWith(github.event.issue.title, '[语录投稿]')
+    if: github.event.issue.state == 'open' && (startsWith(github.event.issue.title, '[语录投稿]') || startsWith(github.event.issue.title, '补充语录来历：'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

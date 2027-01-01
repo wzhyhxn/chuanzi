@@ -1,0 +1,24 @@
+name: 补充语录来历
+description: 为已有语录补充背景与来源。
+title: "补充语录来历："
+body:
+  - type: textarea
+    id: quote
+    attributes:
+      label: 原句
+      description: 至少 30 字，空格、标点不计。
+    validations:
+      required: true
+  - type: textarea
+    id: history
+    attributes:
+      label: 来历
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 出处
+      description: 填写原帖链接、具体出处或附来源截图。
+    validations:
+      required: true

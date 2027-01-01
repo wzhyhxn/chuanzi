@@ -13,7 +13,7 @@ body:
     id: pattern
     attributes:
       label: 原句
-      description: 直接粘贴原文即可。AI 会在评论里建议哪些词适合替换。
+      description: 至少 30 字，空格、标点不计。不符合要求的投稿会自动关闭。
       placeholder: 我已经完全解决了早八出勤，以后大家不需要再使用闹钟。
     validations:
       required: true
@@ -21,4 +21,6 @@ body:
     id: source
     attributes:
       label: 出处
-      description: 可填原帖链接，或注明是自己的原创。
+      description: 必须填写原帖链接、具体出处，或注明本人原创。
+    validations:
+      required: true

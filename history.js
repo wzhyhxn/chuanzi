@@ -22,7 +22,8 @@ for (const template of builtins) {
   const submit = document.createElement("a");
   const issue = new URL("https://github.com/wzhyhxn/chuanzi/issues/new");
   issue.searchParams.set("title", `补充语录来历：${quote.textContent.slice(0,28)}`);
-  issue.searchParams.set("body", `### 原句\n${quote.textContent}\n\n### 来历\n\n\n### 原帖链接或截图\n`);
+  issue.searchParams.set("template", "history.yml");
+  issue.searchParams.set("quote", quote.textContent);
   submit.href = issue.href;
   submit.textContent = "补充来历 ↗";
   article.append(submit);

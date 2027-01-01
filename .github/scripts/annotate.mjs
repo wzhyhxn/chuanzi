@@ -1,8 +1,13 @@
 import { readFileSync } from "node:fs";
+import submissionErrors from "../../submission.js";
 
 const { issue, repository } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
 const body = (issue.body || "").replace(/\r\n/g, "\n");
-const quote = body.split(/^### 原句[ \t]*$/m)[1]?.split(/^### 出处[ \t]*$/m)[0].trim();
+function field(heading) {
+  return body.split(`### ${heading}\n`)[1]?.split(/\n### /)[0].trim() || "";
+}
+const quote = field("原句");
+const errors = submissionErrors(quote, field("出处"));
 const headers = {
   Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
   "Content-Type": "application/json",
@@ -39,8 +44,12 @@ async function suggest(text) {
 }
 
 let comment;
-if (!quote || quote.length > 320 || /[{}]/.test(quote)) {
-  comment = "自动标注需要「原句」栏里有 1–320 个字符，且不含模板花括号。本条留给编辑人工处理。";
+if (errors.length) {
+  comment = `未受理本次投稿：${errors.join(" ")} 补全后可重新投稿。`;
+} else if (issue.title.startsWith("补充语录来历：")) {
+  process.exit(0);
+} else if (quote.length > 320 || /[{}]/.test(quote)) {
+  comment = "自动标注仅处理不超过 320 个字符且不含模板花括号的原句。本条留给编辑人工处理。";
 } else {
   try {
     comment = await suggest(quote);
@@ -54,3 +63,9 @@ const reply = await fetch(`https://api.github.com/repos/${repository.full_name}/
   method: "POST", headers, body: JSON.stringify({ body: comment }),
 });
 if (!reply.ok) throw new Error(`发布评论失败：HTTP ${reply.status}`);
+if (errors.length) {
+  const close = await fetch(`https://api.github.com/repos/${repository.full_name}/issues/${issue.number}`, {
+    method:"PATCH", headers, body:JSON.stringify({state:"closed",state_reason:"not_planned"}),
+  });
+  if (!close.ok) throw new Error(`关闭投稿失败：HTTP ${close.status}`);
+}
