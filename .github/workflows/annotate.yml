@@ -1,0 +1,21 @@
+name: 语录关键词标注
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+  issues: write
+  models: read
+jobs:
+  annotate:
+    if: startsWith(github.event.issue.title, '[语录投稿]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 标注可替换词并回复投稿
+        run: node .github/scripts/annotate.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

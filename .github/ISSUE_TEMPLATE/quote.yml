@@ -1,0 +1,24 @@
+name: 语录投稿
+description: 推荐一个可供大家改写的句式，维护者审核后加入公共句式库。
+title: "[语录投稿] "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 句式名称
+      placeholder: 手填权重体
+    validations:
+      required: true
+  - type: textarea
+    id: pattern
+    attributes:
+      label: 原句
+      description: 直接粘贴原文即可。AI 会在评论里建议哪些词适合替换。
+      placeholder: 我已经完全解决了早八出勤，以后大家不需要再使用闹钟。
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 出处
+      description: 可填原帖链接，或注明是自己的原创。
